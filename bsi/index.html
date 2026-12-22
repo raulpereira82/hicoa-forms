@@ -221,29 +221,10 @@
 
 <div class="container">
 
-<!-- CONFIGURAÇÃO GOOGLE SHEETS (só visível antes de começar) -->
-<div class="card hidden" id="configCard">
-  <h2>⚙️ Configuração (apenas uma vez)</h2>
-  <div class="sheets-setup">
-    <h3>🔗 URL do Google Apps Script</h3>
-    <p>Cola aqui o URL do teu Apps Script para guardar automaticamente os resultados no Google Sheets e gerar o relatório em Google Docs.</p>
-    <div class="sheets-url-row">
-      <input type="url" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/..." oninput="guardarUrl()" value="https://script.google.com/macros/s/AKfycbxP6O1ZaxTw5iGDkxVs_n2qJfdlk5rTBSyIlbm2fUMEVmPT6OkH5Z8L2Mg_Iaptg1RpXg/exec">
-      <button class="btn-sheets" onclick="testarConexao()">Testar</button>
-    </div>
-    <div class="sheets-status" id="configStatus"></div>
-  </div>
-  <p style="font-size:0.78rem;color:#999;margin-top:10px;">Podes saltar este passo e configurar depois. O questionário funciona sem ligação.</p>
-</div>
-
 <!-- CONSENTIMENTO -->
 <div class="card" id="consentimento">
   <h2>📋 Informação e Consentimento</h2>
-  <div class="consent-text">
-    Este questionário faz parte de uma avaliação psicológica. As suas respostas são <strong>confidenciais</strong> e serão utilizadas exclusivamente para fins clínicos, no âmbito do seu acompanhamento.<br><br>
-    Não existem respostas certas ou erradas. Responda de forma honesta, de acordo com como se tem sentido <strong>durante a última semana, incluindo hoje</strong>.<br><br>
-    A sua participação é voluntária e pode interrompê-la a qualquer momento.
-  </div>
+  <div class="consent-text">Responsável pelo tratamento dos dados: <strong>HICOA — Consultório de Psicologia (Dr. Raul Pereira)</strong>. As respostas são recolhidas apenas para fins de avaliação e acompanhamento psicológico, e o acesso é restrito ao psicólogo responsável. Os dados são guardados em serviços Google (Sheets/Docs), que atuam como subcontratante. Pode pedir o acesso, a retificação ou o apagamento dos seus dados contactando o consultório. A participação é voluntária e pode interrompê-la a qualquer momento. <strong>Este questionário não é um serviço de urgência:</strong> em situação de emergência ligue <strong>112</strong>; para apoio emocional urgente pode ligar para a <strong>SNS 24 (808 24 24 24)</strong>.<br><br>Não existem respostas certas ou erradas. Responda de acordo com como se tem sentido <strong>durante a última semana, incluindo hoje</strong>.</div>
   <label class="consent-check">
     <input type="checkbox" id="checkConsent" onchange="activarFormulario()">
     <span>Li e compreendo a informação acima e <strong>dou o meu consentimento</strong> para participar nesta avaliação.</span>
@@ -293,15 +274,15 @@
     A seguir encontra-se uma lista de problemas e queixas. Selecione <strong>0 a 4</strong> para indicar o quanto foi incomodado/a por esse problema <strong>durante a última semana, incluindo hoje</strong>.
     <div class="scale-legend">
       <span><strong>0</strong><br>Nunca</span>
-      <span><strong>1</strong><br>Raramente</span>
-      <span><strong>2</strong><br>Às vezes</span>
-      <span><strong>3</strong><br>Frequentemente</span>
+      <span><strong>1</strong><br>Poucas<br>vezes</span>
+      <span><strong>2</strong><br>Algumas<br>vezes</span>
+      <span><strong>3</strong><br>Muitas<br>vezes</span>
       <span><strong>4</strong><br>Muitíssimas<br>vezes</span>
     </div>
   </div>
   <div id="questionsContainer" style="margin-top:16px;"></div>
   <div style="margin-top:20px;">
-    <button class="btn-primary" id="btn-calcular" onclick="calcular()">Calcular Resultados ›</button>
+    <button class="btn-primary" id="btn-calcular" onclick="calcular()">Submeter respostas ›</button>
   </div>
 </div>
 
@@ -358,24 +339,6 @@
     </div>
   </div>
 
-  <!-- Google Sheets + relatório automático -->
-  <div class="card">
-    <h2>🗂️ Guardar &amp; Relatório Automático</h2>
-    <div class="sheets-setup">
-      <h3>Enviar para Google Sheets + gerar relatório Google Docs</h3>
-      <p>Os resultados ficam guardados numa folha e é criado automaticamente um documento Word formatado com o relatório clínico completo.</p>
-      <div class="sheets-url-row">
-        <input type="url" id="sheetsUrlResult" placeholder="https://script.google.com/macros/s/..." oninput="guardarUrl()" value="https://script.google.com/macros/s/AKfycbxP6O1ZaxTw5iGDkxVs_n2qJfdlk5rTBSyIlbm2fUMEVmPT6OkH5Z8L2Mg_Iaptg1RpXg/exec">
-        <button class="btn-sheets" onclick="enviarParaSheets()">Enviar ›</button>
-      </div>
-      <div class="sheets-status" id="sheetsStatus"></div>
-      <div class="doc-link-box" id="docLinkBox">
-        <p>✅ Relatório criado com sucesso no Google Docs!</p>
-        <a id="docLinkBtn" href="#" target="_blank">📄 Abrir Relatório</a>
-      </div>
-    </div>
-  </div>
-
   <!-- Novo questionário -->
   <div style="text-align:center;margin:20px 0 30px;">
     <button class="btn-danger" onclick="novoQuestionario()">🔄 Novo Questionário</button>
@@ -386,13 +349,13 @@
 <div id="thankyou" style="display:none;">
   <div class="card" style="text-align:center;padding:48px 24px;max-width:520px;margin:0 auto;">
     <div style="font-size:3.5rem;margin-bottom:20px;">✅</div>
-    <h2 style="color:#27ae60;margin-bottom:16px;font-size:1.4rem;">Questionário submetido com sucesso!</h2>
+    <h2 style="color:#27ae60;margin-bottom:16px;font-size:1.4rem;">Questionário enviado</h2>
     <p style="font-size:1.05rem;color:#445;line-height:1.7;margin-bottom:20px;">
       Obrigado pelo seu preenchimento.<br><br>
       O <strong>Dr. Raul Pereira</strong> irá analisar as suas respostas e entrar em contacto consigo brevemente.
     </p>
     <p style="font-size:0.85rem;color:#778;border-top:1px solid #eee;padding-top:16px;margin-top:8px;">
-      As suas respostas foram registadas de forma segura e confidencial.
+      As suas respostas foram enviadas para o consultório. Se não tiver qualquer confirmação do consultório nos próximos dias úteis, contacte-nos para confirmar a receção.
     </p>
   </div>
 </div>
@@ -472,7 +435,13 @@ const SUBSCALES = [
   {key:"ADD", name:"Itens Adicionais",          items:[11,25,39,52]}
 ];
 
-const LABELS = ["Nunca","Raramente","Às vezes","Frequentemente","Muitíssimas vezes"];
+const LABELS = ["Nunca","Poucas vezes","Algumas vezes","Muitas vezes","Muitíssimas vezes"];
+// ── Utilitários HICOA ──────────────────────────────────────────────────────
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function novoSubmissionId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+function tokenPaciente(){try{var p=new URLSearchParams(location.search);return p.get('t')||'';}catch(e){return '';}}
+function idadeExata(dataNasc,dataRef){if(!dataNasc)return '';var n=new Date(dataNasc+'T00:00:00');var r=dataRef?new Date(dataRef+'T00:00:00'):new Date();if(isNaN(n)||isNaN(r))return '';var idade=r.getFullYear()-n.getFullYear();var m=r.getMonth()-n.getMonth();if(m<0||(m===0&&r.getDate()<n.getDate()))idade--;return idade;}
+
 
 /* =====================================================
    INIT
@@ -481,39 +450,12 @@ const LABELS = ["Nunca","Raramente","Às vezes","Frequentemente","Muitíssimas v
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxP6O1ZaxTw5iGDkxVs_n2qJfdlk5rTBSyIlbm2fUMEVmPT6OkH5Z8L2Mg_Iaptg1RpXg/exec';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Restaurar URL guardado (ou usar o pré-configurado)
-  const url = localStorage.getItem('bsi_sheetsUrl') || APPS_SCRIPT_URL;
-  document.getElementById('sheetsUrlInput').value = url;
-  document.getElementById('sheetsUrlResult').value = url;
   // Data de hoje
   const d = new Date();
   document.getElementById('fData').value =
     d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 });
 
-/* =====================================================
-   URL CONFIG
-   ===================================================== */
-function guardarUrl() {
-  const url1 = document.getElementById('sheetsUrlInput').value.trim();
-  const url2 = document.getElementById('sheetsUrlResult').value.trim();
-  const url  = url1 || url2;
-  if (url) {
-    localStorage.setItem('bsi_sheetsUrl', url);
-    document.getElementById('sheetsUrlInput').value = url;
-    document.getElementById('sheetsUrlResult').value = url;
-  }
-}
-
-function testarConexao() {
-  const url    = document.getElementById('sheetsUrlInput').value.trim();
-  const status = document.getElementById('configStatus');
-  if (!url) { status.textContent = '⚠️ Cola o URL primeiro.'; status.className='sheets-status error'; return; }
-  status.textContent = 'A testar ligação...'; status.className='sheets-status loading';
-  fetch(url)
-    .then(r => { status.textContent = '✅ Ligação confirmada! O script está activo.'; status.className='sheets-status ok'; })
-    .catch(() => { status.textContent = '❌ Não foi possível ligar. Verifica o URL.'; status.className='sheets-status error'; });
-}
 
 /* =====================================================
    CONSENT + RENDER
@@ -574,7 +516,9 @@ function updateProgress() {
 /* =====================================================
    CALCULAR
    ===================================================== */
+let _bsiSubmetido = false;
 function calcular() {
+  if (_bsiSubmetido) return;
   // Verificar itens por responder
   const naoRespondidos = [];
   ITEMS.forEach(item => {
@@ -587,6 +531,10 @@ function calcular() {
     alert(`Por favor responda a todos os itens.\nFaltam ${naoRespondidos.length} respostas (assinaladas a vermelho).`);
     return;
   }
+
+  _bsiSubmetido = true;
+  const _btn = document.getElementById('btn-calcular');
+  if (_btn) { _btn.disabled = true; _btn.textContent = 'A enviar…'; }
 
   // Recolher valores
   const vals = {};
@@ -639,12 +587,12 @@ function calcular() {
   const idade    = document.getElementById('fIdade').value;
   document.getElementById('printInfo').innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;font-size:0.84rem;color:#445;">
-      <div><strong>Nome:</strong> ${nome}</div>
-      ${processo?`<div><strong>Processo:</strong> ${processo}</div>`:''}
+      <div><strong>Nome:</strong> ${escHtml(nome)}</div>
+      ${processo?`<div><strong>Processo:</strong> ${escHtml(processo)}</div>`:''}
       <div><strong>Data:</strong> ${data}</div>
-      ${idade?`<div><strong>Idade:</strong> ${idade} anos</div>`:''}
-      <div><strong>Psicólogo/a:</strong> ${clinico}</div>
-      ${sexo?`<div><strong>Sexo:</strong> ${sexo}</div>`:''}
+      ${idade?`<div><strong>Idade:</strong> ${escHtml(idade)} anos</div>`:''}
+      <div><strong>Psicólogo/a:</strong> ${escHtml(clinico)}</div>
+      ${sexo?`<div><strong>Sexo:</strong> ${escHtml(sexo)}</div>`:''}
     </div>`;
 
   // Texto do relatório
@@ -695,6 +643,7 @@ Psicólogo/a: ${clinico}`;
 
   // Guardar resultados para envio (incluindo todos os 53 itens individuais)
   window._bsiData = {
+    instrumento: 'BSI', submission_id: novoSubmissionId(), token: tokenPaciente(),
     nome, processo, data, clinico, sexo, idade: idade||'',
     IGS: IGS.toFixed(3), TSP, ISP: ISP.toFixed(3),
     item9: vals[9],
@@ -707,12 +656,10 @@ Psicólogo/a: ${clinico}`;
   };
 
   // Envio automático em background para Google Sheets + Google Docs (invisível para o cliente)
-  const url = localStorage.getItem('bsi_sheetsUrl') || APPS_SCRIPT_URL;
-  document.getElementById('sheetsUrlResult').value = url;
   setTimeout(() => enviarParaSheets(true), 600);
 
   // Esconder formulário e mostrar mensagem de agradecimento ao cliente
-  ['configCard','consentimento','identificacao','questionario','progressWrap'].forEach(id => {
+  ['consentimento','identificacao','questionario','progressWrap'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
@@ -724,26 +671,11 @@ Psicólogo/a: ${clinico}`;
    ENVIO PARA GOOGLE SHEETS
    ===================================================== */
 function enviarParaSheets(auto) {
-  const url    = (document.getElementById('sheetsUrlResult').value || '').trim();
+  const url = APPS_SCRIPT_URL;
   const status = document.getElementById('sheetsStatus');
-  const docBox = document.getElementById('docLinkBox');
+  if (!window._bsiData) return;
 
-  if (!url) {
-    status.textContent = '⚠️ Cola o URL do Apps Script acima.';
-    status.className = 'sheets-status error';
-    return;
-  }
-  if (!window._bsiData) {
-    status.textContent = '⚠️ Calcula primeiro os resultados.';
-    status.className = 'sheets-status error';
-    return;
-  }
-
-  status.textContent = auto ? '⏳ A guardar automaticamente...' : '⏳ A enviar...';
-  status.className = 'sheets-status loading';
-  docBox.style.display = 'none';
-
-  localStorage.setItem('bsi_sheetsUrl', url);
+  if (status) { status.textContent = '⏳ A enviar...'; status.className = 'sheets-status loading'; }
 
   fetch(url, {
     method: 'POST',
@@ -752,12 +684,10 @@ function enviarParaSheets(auto) {
     body: JSON.stringify(window._bsiData)
   })
   .then(() => {
-    status.textContent = '✅ Enviado. Relatório criado no Google Drive.';
-    status.className   = 'sheets-status ok';
+    if (status) { status.textContent = '✅ Enviado.'; status.className = 'sheets-status ok'; }
   })
   .catch(() => {
-    status.textContent = '❌ Erro no envio.';
-    status.className   = 'sheets-status error';
+    if (status) { status.textContent = '❌ Erro no envio.'; status.className = 'sheets-status error'; }
   });
 }
 

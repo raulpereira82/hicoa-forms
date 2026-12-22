@@ -19,6 +19,8 @@
   .instrument span { font-size:0.85rem; color:#64748b; }
   .badge { display:inline-block; font-size:0.75rem; padding:2px 8px; border-radius:20px; margin-top:6px; }
   .badge.ok { background:#dcfce7; color:#166534; }
+  .badge.off { background:#fef3c7; color:#92400e; }
+  .instrument.disabled { opacity:0.65; pointer-events:none; }
   footer { margin-top:28px; font-size:0.8rem; color:#94a3b8; text-align:center; }
 </style>
 </head>
@@ -49,11 +51,11 @@
     <div class="badge ok">Disponível</div>
   </a>
 
-  <a class="instrument" href="minimult/">
+  <div class="instrument disabled" aria-disabled="true">
     <h2>Mini-Mult — Inventário de Personalidade</h2>
     <span>71 perguntas · Versão abreviada do MMPI · 3 escalas de validade + 8 clínicas</span>
-    <div class="badge ok">Disponível</div>
-  </a>
+    <div class="badge off">Temporariamente indisponível — em verificação</div>
+  </div>
 
   <a class="instrument" href="16pf5/">
     <h2>16PF-5 — Questionário de Personalidade</h2>

@@ -178,6 +178,14 @@
  <div class="error-msg" id="errorMsg"></div>
  <form id="form16pf" novalidate>
  <section class="section">
+ <h2 class="section-title">Informação e consentimento</h2>
+ <p style="line-height:1.6;">Responsável pelo tratamento dos dados: <strong>HICOA — Consultório de Psicologia (Dr. Raul Pereira)</strong>. As respostas são recolhidas apenas para fins de avaliação e acompanhamento psicológico, e o acesso é restrito ao psicólogo responsável. Os dados são guardados em serviços Google (Sheets/Docs), que atuam como subcontratante. Pode pedir o acesso, a retificação ou o apagamento dos seus dados contactando o consultório. A participação é voluntária e pode interrompê-la a qualquer momento. <strong>Este questionário não é um serviço de urgência:</strong> em situação de emergência ligue <strong>112</strong>; para apoio emocional urgente pode ligar para a <strong>SNS 24 (808 24 24 24)</strong>.</p>
+ <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;">
+ <input type="checkbox" id="checkConsent" required style="width:20px;height:20px;flex-shrink:0;">
+ <span>Li e compreendo a informação acima e <strong>dou o meu consentimento</strong> para participar nesta avaliação.</span>
+ </label>
+ </section>
+ <section class="section">
  <h2 class="section-title">Dados do Respondente</h2>
  <div class="demographics-grid">
  <div class="field">
@@ -4501,8 +4509,8 @@
  </div>
  </form>
  <div class="result-card" id="resultCard">
- <div class="result-title">✓ Questionário submetido com sucesso</div>
- <div class="result-subtitle" id="resultSubtitle">As respostas foram enviadas para registo.</div>
+ <div class="result-title">✓ Questionário enviado</div>
+ <div class="result-subtitle" id="resultSubtitle">As respostas foram enviadas para o consultório.</div>
  <div class="result-grid" id="resultGrid"></div>
  <div class="result-note" id="resultNote"></div>
  </div>
@@ -4512,6 +4520,12 @@
 const FACTOR_B_ANSWERS = {"171": "A", "172": "C", "173": "A", "174": "A", "175": "C", "176": "C", "177": "B", "178": "A", "179": "C", "180": "B", "181": "B", "182": "B", "183": "C", "184": "B", "185": "B"};
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwa6ptCFT_CL2neUVjOXAIN0u8a-ZOzEiJT7h9P3HJxAsXdLYomeriZacKL3pFnpQozdw/exec";
 const TOTAL_ITEMS = 185;
+// ── Utilitários HICOA ──────────────────────────────────────────────────────
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function novoSubmissionId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+function tokenPaciente(){try{var p=new URLSearchParams(location.search);return p.get('t')||'';}catch(e){return '';}}
+function idadeExata(dataNasc,dataRef){if(!dataNasc)return '';var n=new Date(dataNasc+'T00:00:00');var r=dataRef?new Date(dataRef+'T00:00:00'):new Date();if(isNaN(n)||isNaN(r))return '';var idade=r.getFullYear()-n.getFullYear();var m=r.getMonth()-n.getMonth();if(m<0||(m===0&&r.getDate()<n.getDate()))idade--;return idade;}
+
 // Progress tracking
 function updateProgress() {
  let answered = 0;
@@ -4543,8 +4557,11 @@ function collectResponses() {
  return responses;
 }
 // Submit
+let _16pfSubmetido = false;
 document.getElementById('form16pf').addEventListener('submit', async function(e) {
  e.preventDefault();
+ if (_16pfSubmetido) return;
+ if (!document.getElementById('checkConsent').checked) { const err=document.getElementById('errorMsg'); err.textContent='Para continuar, confirme o consentimento assinalando a caixa no início do formulário.'; err.style.display='block'; window.scrollTo({top:0,behavior:'smooth'}); return; }
  const errorEl = document.getElementById('errorMsg');
  errorEl.style.display = 'none';
  // Validate demographics
@@ -4577,15 +4594,12 @@ document.getElementById('form16pf').addEventListener('submit', async function(e)
  const factorBScore = scoreFactor();
  const responses = collectResponses();
  // Compute age
- let age = '';
- if (dataNasc) {
- const today = new Date();
- const dob = new Date(dataNasc);
- age = Math.floor((today - dob) / (365.25 * 24 * 3600 * 1000));
- }
+ let age = idadeExata(dataNasc, dataAv);
  // Build payload
  const payload = {
  instrumento: '16PF-5',
+ submission_id: novoSubmissionId(),
+ token: tokenPaciente(),
  nome: nome,
  data_nasc: dataNasc,
  idade: age,
@@ -4597,6 +4611,7 @@ document.getElementById('form16pf').addEventListener('submit', async function(e)
  factor_b: factorBScore,
  ...responses
  };
+ _16pfSubmetido = true;
  const btn = document.getElementById('btnSubmit');
  btn.disabled = true;
  btn.innerHTML = '<span class="spinner"></span>A enviar...';
@@ -4628,7 +4643,7 @@ document.getElementById('form16pf').addEventListener('submit', async function(e)
  document.getElementById('resultSubtitle').textContent =
  `${nome} — Avaliação de ${new Date(dataAv).toLocaleDateString('pt-PT')}`;
  document.getElementById('resultNote').innerHTML =
- '<strong>Nota:</strong> Os resultados serão analisados pelo psicólogo e partilhados consigo em consulta.';
+ '<strong>Nota:</strong> Os resultados serão analisados pelo psicólogo e partilhados consigo em consulta. Se não tiver qualquer confirmação do consultório nos próximos dias úteis, contacte-nos para confirmar a receção.';
  document.getElementById('resultCard').classList.add('visible');
  window.scrollTo({top: 0, behavior: 'smooth'});
  }

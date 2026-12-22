@@ -61,6 +61,13 @@ perfil em notas T (acima de T65 merece atenção clínica), nunca uma escala
 isolada como diagnóstico. É o instrumento do conjunto mais virado para
 psicopatologia e para contextos onde a validade das respostas importa.
 
+> **Estado (dezembro de 2026): temporariamente indisponível.** Uma auditoria
+> encontrou erros de transcrição nas tabelas de conversão e dúvidas na chave
+> de cotação que não foi possível verificar contra as fontes originais
+> (artigo de Kincannon, 1968, e tabelas normativas do MMPI, material
+> licenciado). O instrumento fica suspenso até essa verificação ser feita
+> com fontes legítimas; não deve ser usado clinicamente entretanto.
+
 ## 16PF-5 — Questionário de Personalidade de Cattell (`16pf5/`)
 
 Mede personalidade normal, não patologia: 185 itens que dão 16 traços
@@ -82,3 +89,15 @@ organizacional.
 - **Perfil de personalidade normal:** 16PF-5
 - **Suspeita de psicopatologia ou dúvidas sobre a validade das respostas:**
   Mini-Mult
+
+## Estado e próximos instrumentos
+
+- **Backend único:** está preparado um recetor único de respostas
+  (Apps Script, fora deste repositório) com anti-duplicados, tokens por
+  paciente/casal e alertas clínicos por email (BSI item 9, K10 ≥ 30,
+  PHQ-9 item 9). Os formulários atuais continuam a enviar para os
+  endereços anteriores até o backend ser publicado pelo consultório e
+  os formulários serem religados e testados.
+- **Novos instrumentos (PHQ-9, GAD-7, AUDIT, CSI-4):** em preparação.
+  Só serão ligados à página inicial quando o backend estiver ativo e a
+  redação portuguesa de cada um estiver verificada contra a fonte.

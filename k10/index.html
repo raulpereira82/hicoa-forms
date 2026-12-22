@@ -568,10 +568,14 @@
     <div class="selos">
       <span class="selo">⏱ 2 minutos</span>
       <span class="selo">🔬 Validado cientificamente</span>
-      <span class="selo">🔒 Anónimo</span>
+      <span class="selo">🔒 Confidencial</span>
     </div>
     <button class="btn-primario" onclick="iniciar()">Começar a avaliação →</button>
-    <p class="nota-privacidade">As suas respostas são confidenciais e não identificam a sua pessoa.</p>
+    <p class="nota-privacidade" style="text-align:left;line-height:1.6;">Responsável pelo tratamento dos dados: <strong>HICOA — Consultório de Psicologia (Dr. Raul Pereira)</strong>. As respostas são recolhidas apenas para fins de avaliação e acompanhamento psicológico, e o acesso é restrito ao psicólogo responsável. Os dados são guardados em serviços Google (Sheets/Docs), que atuam como subcontratante. Pode pedir o acesso, a retificação ou o apagamento dos seus dados contactando o consultório. A participação é voluntária e pode interrompê-la a qualquer momento. <strong>Este questionário não é um serviço de urgência:</strong> em situação de emergência ligue <strong>112</strong>; para apoio emocional urgente pode ligar para a <strong>SNS 24 (808 24 24 24)</strong>.</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;cursor:pointer;font-size:0.9rem;text-align:left;">
+      <input type="checkbox" id="checkConsent" style="width:20px;height:20px;flex-shrink:0;">
+      <span>Li e compreendo a informação acima e <strong>dou o meu consentimento</strong> para participar nesta avaliação.</span>
+    </label>
   </div>
 
   <!-- ══ ECRÃ 2: PERGUNTAS ════════════════════════════ -->
@@ -630,7 +634,7 @@
     <div class="dimensoes" id="dims-wrap"></div>
     <div class="cta-wrap" id="cta-wrap"></div>
     <p class="rodape-resultado">
-      Este resultado tem fins informativos e não substitui uma avaliação clínica.<br>
+      Este resultado tem fins informativos e não substitui uma avaliação clínica. As suas respostas foram enviadas para o consultório; se não tiver confirmação nos próximos dias úteis, contacte-nos.<br>
       Instrumento: Escala de Kessler (K10) — Kessler et al., 2002.
     </p>
   </div>
@@ -674,6 +678,13 @@ const respostas = new Array(PERGUNTAS.length).fill(null);
 // ── Google Apps Script (substitua pelo URL do seu) ─────────────────────────
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz49HrJqMHh3e2EMsvZeAJovrQmwBuxBCFGOuNjZqyPevsTautjuhUwHCqv8NrvUJlZ/exec";
 
+
+// ── Utilitários HICOA ──────────────────────────────────────────────────────
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function novoSubmissionId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+function tokenPaciente(){try{var p=new URLSearchParams(location.search);return p.get('t')||'';}catch(e){return '';}}
+function idadeExata(dataNasc,dataRef){if(!dataNasc)return '';var n=new Date(dataNasc+'T00:00:00');var r=dataRef?new Date(dataRef+'T00:00:00'):new Date();if(isNaN(n)||isNaN(r))return '';var idade=r.getFullYear()-n.getFullYear();var m=r.getMonth()-n.getMonth();if(m<0||(m===0&&r.getDate()<n.getDate()))idade--;return idade;}
+
 // ── Funções ────────────────────────────────────────────────────────────────
 function mostrar(id) {
   ["ecrã-intro","ecrã-pergunta","ecrã-dados","ecrã-resultado"].forEach(i => {
@@ -688,6 +699,7 @@ function mostrar(id) {
 }
 
 function iniciar() {
+  if (!document.getElementById('checkConsent').checked) { alert('Para continuar, confirme o consentimento assinalando a caixa acima.'); return; }
   atual = 0;
   mostrarPergunta();
   mostrar("ecrã-pergunta");
@@ -759,14 +771,17 @@ function voltarParaPerguntas() {
 }
 
 // ── Calcular e mostrar resultado ───────────────────────────────────────────
+let _k10Enviado = false;
 function verResultado() {
   const nome  = document.getElementById("campo-nome").value.trim();
   const email = document.getElementById("campo-email").value.trim();
   const score = respostas.reduce((s, v) => s + (v || 0), 0);
 
-  // Auto-enviar para Apps Script
-  if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://script.google.com/macros/s/')) {
+  // Enviar uma única vez para o consultório
+  if (!_k10Enviado) {
+    _k10Enviado = true;
     const payload = {
+      instrumento: 'K10', submission_id: novoSubmissionId(), token: tokenPaciente(),
       nome, email, score,
       data: new Date().toLocaleDateString('pt-PT'),
       respostas: respostas.join(','),
@@ -825,21 +840,6 @@ O que está a sentir é real e tem solução. A psicologia tem ferramentas efica
   }
 
   mostrar("ecrã-resultado");
-  enviarK10();
-}
-
-function enviarK10() {
-  const url = APPS_SCRIPT_URL;
-  const nome  = document.getElementById('campo-nome').value.trim();
-  const email = document.getElementById('campo-email').value.trim();
-  const score = respostas.reduce((s,v) => s + (v||0), 0);
-  const payload = {
-    nome, email, score,
-    data: new Date().toLocaleDateString('pt-PT'),
-    respostas: respostas.join(','),
-    ...Object.fromEntries(respostas.map((v,i) => ['q'+(i+1), v]))
-  };
-  fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload) }).catch(() => {});
 }
 
 </script>

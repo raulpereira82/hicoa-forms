@@ -124,12 +124,25 @@ header p{font-size:13px;opacity:.8}
   <p>Inventário Multifásico de Personalidade de Minnesota · J.C. Kincannon (1968)</p>
 </header>
 <div class="wrap">
+  <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:20px 24px;margin:20px 0;">
+    <h2 style="color:#92400e;margin:0 0 8px;font-size:1.15rem;">⏸️ Instrumento temporariamente indisponível</h2>
+    <p style="color:#78350f;line-height:1.6;margin:0;">O Mini-Mult está suspenso enquanto as tabelas de conversão e a chave de cotação são verificadas contra as fontes originais. Não preencha este questionário; se o seu psicólogo lhe enviou este link, contacte o consultório para lhe ser indicado outro instrumento.</p>
+  </div>
   <div class="pgbar">
     <div class="pgbar-inner"><div class="pgbar-fill" id="pgFill" style="width:0%"></div></div>
     <div class="pgbar-lbl" id="pgLbl">0 de 71 questões respondidas</div>
   </div>
   <div class="err" id="errMsg"></div>
   <form id="frm" novalidate>
+    <div class="card">
+      <div class="card-title">Informação e consentimento</div>
+      <p style="font-size:0.9rem;line-height:1.6;">Responsável pelo tratamento dos dados: <strong>HICOA — Consultório de Psicologia (Dr. Raul Pereira)</strong>. As respostas são recolhidas apenas para fins de avaliação e acompanhamento psicológico, e o acesso é restrito ao psicólogo responsável. Os dados são guardados em serviços Google (Sheets/Docs), que atuam como subcontratante. Pode pedir o acesso, a retificação ou o apagamento dos seus dados contactando o consultório. A participação é voluntária e pode interrompê-la a qualquer momento. <strong>Este questionário não é um serviço de urgência:</strong> em situação de emergência ligue <strong>112</strong>; para apoio emocional urgente pode ligar para a <strong>SNS 24 (808 24 24 24)</strong>.</p>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;cursor:pointer;font-size:0.9rem;">
+        <input type="checkbox" id="checkConsent" required style="width:20px;height:20px;flex-shrink:0;">
+        <span>Li e compreendo a informação acima e <strong>dou o meu consentimento</strong> para participar nesta avaliação.</span>
+      </label>
+    </div>
+
     <!-- DEMOGRAPHICS -->
     <div class="card">
       <div class="card-title">Dados do Respondente</div>
@@ -880,19 +893,19 @@ header p{font-size:13px;opacity:.8}
       </div>
     </div>
     <div class="submit-wrap">
-      <button type="submit" class="btn" id="btnSub">Submeter e calcular resultados</button>
+      <button type="submit" class="btn" id="btnSub" disabled>Instrumento indisponível</button>
     </div>
   </form>
   <!-- OBRIGADO (visível ao cliente após submissão) -->
   <div id="obrigado">
     <div class="obrig-box">
       <div class="obrig-icon">✅</div>
-      <h2 class="obrig-h">Questionário submetido com sucesso!</h2>
+      <h2 class="obrig-h">Questionário enviado</h2>
       <p class="obrig-p">
         Obrigado pelo seu preenchimento.<br><br>
         O <strong>Dr. Raul Pereira</strong> irá analisar as suas respostas e entrar em contacto consigo brevemente.
       </p>
-      <p class="obrig-fine">As suas respostas foram registadas de forma segura e confidencial.</p>
+      <p class="obrig-fine">As suas respostas foram enviadas para o consultório. Se não tiver qualquer confirmação do consultório nos próximos dias úteis, contacte-nos para confirmar a receção.</p>
     </div>
   </div>
 
@@ -909,7 +922,6 @@ header p{font-size:13px;opacity:.8}
     <div style="background:white;border-radius:12px;padding:16px 20px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);">
       <div style="font-size:0.88rem;font-weight:600;color:#1a2a5a;margin-bottom:6px;">🔗 Enviar para Google Sheets</div>
       <div class="sheets-url-row">
-        <input type="url" id="appsScriptInput" placeholder="https://script.google.com/macros/s/..." oninput="localStorage.setItem('mm_appsScriptUrl',this.value)">
         <button class="btn-clinic" style="background:#1a4a8a;color:white;" onclick="enviarParaSheets(false)">Enviar</button>
       </div>
       <div class="sheets-status" id="sheetsStatus" style="display:none;"></div>
@@ -936,6 +948,13 @@ header p{font-size:13px;opacity:.8}
   </div>
 </div>
 <script>
+
+// ── Utilitários HICOA ──────────────────────────────────────────────────────
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function novoSubmissionId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+function tokenPaciente(){try{var p=new URLSearchParams(location.search);return p.get('t')||'';}catch(e){return '';}}
+function idadeExata(dataNasc,dataRef){if(!dataNasc)return '';var n=new Date(dataNasc+'T00:00:00');var r=dataRef?new Date(dataRef+'T00:00:00'):new Date();if(isNaN(n)||isNaN(r))return '';var idade=r.getFullYear()-n.getFullYear();var m=r.getMonth()-n.getMonth();if(m<0||(m===0&&r.getDate()<n.getDate()))idade--;return idade;}
+
 const QUESTIONS = {
   1:"Tenho bom apetite",
   2:"Quase sempre acordo bem disposto",
@@ -1027,12 +1046,6 @@ const CLINICAL_SCALES = ['Hs','D','Hy','Pd','Pa','Pt','Sc','Ma'];
 const K_CORRECTIONS = {Hs:0.5, Pd:0.4, Pt:1.0, Sc:1.0, Ma:0.2};
 
 // Progress
-// Pré-carregar URL Apps Script guardado
-(function(){
-  const saved = localStorage.getItem('mm_appsScriptUrl');
-  const el = document.getElementById('appsScriptInput');
-  if(saved && el) el.value = saved;
-})();
 
 document.getElementById('frm').addEventListener('change', updatePg);
 function updatePg(){
@@ -1086,7 +1099,12 @@ function getT(gender, scale, raw_corrected){
   return null;
 }
 
+let _mmSubmetido=false;
 document.getElementById('frm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if(_mmSubmetido)return;
+  alert('Este instrumento está temporariamente indisponível. Contacte o consultório.');
+  return;
   e.preventDefault();
   const err = document.getElementById('errMsg');
   err.style.display='none';
@@ -1196,11 +1214,7 @@ document.getElementById('frm').addEventListener('submit', function(e){
     <span class="badge ok">F-K = ${fkIdx}</span>
   `;
 
-  let age='';
-  if(dataNasc){
-    const dob=new Date(dataNasc), today=new Date();
-    age=Math.floor((today-dob)/(365.25*24*3600*1000));
-  }
+  let age=idadeExata(dataNasc,dataAv);
 
   document.getElementById('resSub').textContent=
     nome+' · '+age+' anos · '+(gender==='M'?'Masculino':'Feminino')+' · '+new Date(dataAv).toLocaleDateString('pt-PT');
@@ -1210,7 +1224,7 @@ document.getElementById('frm').addEventListener('submit', function(e){
 
   // Guardar dados para o clínico (inclui respostas individuais q1-q71)
   window._mmData = {
-    instrumento:'Mini-Mult', nome, data_nasc:dataNasc, idade:age,
+    instrumento:'Mini-Mult', submission_id:novoSubmissionId(), token:tokenPaciente(), nome, data_nasc:dataNasc, idade:age,
     sexo:gender, escolaridade:esc,
     profissao: document.getElementById('profissao').value,
     data_avaliacao:dataAv, psicologo:document.getElementById('psico').value,
@@ -1220,10 +1234,7 @@ document.getElementById('frm').addEventListener('submit', function(e){
   };
 
   // Envio automático para Apps Script (sempre, com o URL configurado ou o URL padrão)
-  const asUrl = localStorage.getItem('mm_appsScriptUrl') || APPS_SCRIPT_URL;
-  if(asUrl && asUrl.startsWith('https://script.google.com/macros/s/')){
-    enviarParaSheets(true, asUrl);
-  }
+  enviarParaSheets(true);
 
   // Análise de itens por escala elevada
   buildItemsAnalysis(resp, tScores);
@@ -1238,17 +1249,15 @@ document.getElementById('frm').addEventListener('submit', function(e){
 });
 
 /* ─── ENVIO PARA GOOGLE APPS SCRIPT ─── */
-function enviarParaSheets(auto, url){
-  const urlField = document.getElementById('appsScriptInput');
-  const u = url || (urlField ? urlField.value.trim() : '') || APPS_SCRIPT_URL;
+function enviarParaSheets(auto){
+  const u = APPS_SCRIPT_URL;
   const status = document.getElementById('sheetsStatus');
   if(!u){ if(status){ status.textContent='⚠️ URL do Apps Script em falta.'; status.className='sheets-status error'; } return; }
   if(!window._mmData){ if(status){ status.textContent='⚠️ Calcular primeiro.'; status.className='sheets-status error'; } return; }
   if(status){ status.textContent = auto?'⏳ A guardar automaticamente...':'⏳ A enviar...'; status.className='sheets-status loading'; }
-  localStorage.setItem('mm_appsScriptUrl', u);
   fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(window._mmData)})
     .then(()=>{
-      if(status){ status.textContent='✅ Dados guardados! Confirmar no Google Sheets.'; status.className='sheets-status ok'; }
+      if(status){ status.textContent='✅ Enviado.'; status.className='sheets-status ok'; }
     })
     .catch(()=>{
       if(status){ status.textContent='❌ Erro no envio.'; status.className='sheets-status error'; }
