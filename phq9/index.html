@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHQ-9 — Questionário de Saúde do Paciente — HICOA</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:linear-gradient(135deg,#f0f2f8 0%,#e8ecf5 100%); min-height:100vh; padding:20px; color:#1a1f5e; }
+  .wrap { max-width:760px; margin:0 auto; }
+  header { text-align:center; margin:24px 0; }
+  header .logo { font-weight:700; letter-spacing:2px; color:#2a3494; }
+  header h1 { font-size:1.5rem; margin:8px 0 4px; }
+  header p { color:#64748b; font-size:0.92rem; }
+  .card { background:white; border-radius:16px; padding:24px; margin-bottom:16px; box-shadow:0 4px 20px rgba(42,47,122,0.08); }
+  .card-title { font-weight:700; margin-bottom:14px; font-size:1.02rem; }
+  .fields-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px; }
+  @media (max-width:560px){ .fields-row{grid-template-columns:1fr;} }
+  .field label { display:block; font-size:0.85rem; font-weight:600; margin-bottom:5px; color:#334155; }
+  .field input, .field select { width:100%; padding:10px 12px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:0.95rem; }
+  .consent-text { font-size:0.9rem; line-height:1.6; color:#334155; }
+  .consent-check { display:flex; gap:10px; align-items:flex-start; margin-top:14px; cursor:pointer; font-size:0.9rem; }
+  .consent-check input { width:20px; height:20px; flex-shrink:0; accent-color:#2a3494; }
+  .instructions { font-size:0.95rem; line-height:1.6; color:#334155; }
+  .item { padding:16px 0; border-bottom:1px solid #eef2f7; }
+  .item:last-child { border-bottom:none; }
+  .item.unanswered { background:#fef2f2; border-radius:10px; padding-left:10px; padding-right:10px; }
+  .qtext { font-size:0.98rem; margin-bottom:10px; }
+  .qnum { display:inline-block; background:#2a3494; color:white; border-radius:50%; width:24px; height:24px; text-align:center; line-height:24px; font-size:0.8rem; font-weight:700; margin-right:8px; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; }
+  .opt { border:1.5px solid #e2e8f0; border-radius:10px; padding:8px 12px; cursor:pointer; font-size:0.9rem; display:flex; align-items:center; gap:7px; }
+  .opt:hover { border-color:#2a3494; }
+  .opt input { accent-color:#2a3494; }
+  .opt.sel { border-color:#2a3494; background:#eef2ff; font-weight:600; }
+  .submit-wrap { text-align:center; padding:10px 0 30px; }
+  .btn { background:#2a3494; color:white; border:none; border-radius:12px; padding:14px 34px; font-size:1rem; font-weight:700; cursor:pointer; }
+  .btn:disabled { opacity:0.55; cursor:default; }
+  #errMsg { color:#dc2626; font-size:0.9rem; text-align:center; padding:8px; display:none; }
+  #obrigado { display:none; text-align:center; }
+  .obrig-icon { font-size:3rem; margin-bottom:14px; }
+  .obrig-h { color:#27ae60; margin-bottom:14px; }
+  .obrig-p { line-height:1.7; color:#334155; }
+  .obrig-fine { font-size:0.85rem; color:#64748b; border-top:1px solid #eee; padding-top:14px; margin-top:16px; line-height:1.6; }
+  .apoio { background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:16px; margin-top:18px; text-align:left; line-height:1.65; font-size:0.93rem; color:#7c2d12; display:none; }
+  .pg { font-size:0.85rem; color:#64748b; text-align:center; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">HICOA</div>
+  <h1>PHQ-9 — Questionário de Saúde do Paciente</h1>
+  <p>Sintomas depressivos nas últimas duas semanas · 9 perguntas</p>
+</header>
+<form id="frm" novalidate>
+  <div class="card">
+    <div class="card-title">Informação e consentimento</div>
+    <p class="consent-text">Responsável pelo tratamento dos dados: <strong>HICOA — Consultório de Psicologia (Dr. Raul Pereira)</strong>. As respostas são recolhidas apenas para fins de avaliação e acompanhamento psicológico, e o acesso é restrito ao psicólogo responsável. Os dados são guardados em serviços Google (Sheets/Docs), que atuam como subcontratante. Pode pedir o acesso, a retificação ou o apagamento dos seus dados contactando o consultório. A participação é voluntária e pode interrompê-la a qualquer momento. <strong>Este questionário não é um serviço de urgência:</strong> em situação de emergência ligue <strong>112</strong>; para apoio emocional urgente pode ligar para a <strong>SNS 24 (808 24 24 24)</strong>.</p>
+    <label class="consent-check">
+      <input type="checkbox" id="checkConsent">
+      <span>Li e compreendo a informação acima e <strong>dou o meu consentimento</strong> para participar nesta avaliação.</span>
+    </label>
+  </div>
+  <div class="card">
+    <div class="card-title">Dados de identificação</div>
+    <div class="fields-row">
+      <div class="field"><label>Nome completo *</label><input type="text" id="nome" required placeholder="Nome e apelido"></div>
+      <div class="field"><label>Data de nascimento</label><input type="date" id="data_nasc"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Instruções</div>
+    <p class="instructions">Durante os últimos 14 dias, em quantos foi afectado/a por algum dos seguintes problemas? Assinale a opção que melhor corresponde à sua situação.<br><br><small>Desenvolvido por Robert L. Spitzer, Janet B. W. Williams, Kurt Kroenke e colegas, com uma bolsa da Pfizer Inc. Versão portuguesa para Portugal (phqscreeners.com). Não é necessária permissão para reproduzir, traduzir, exibir ou distribuir.</small></p>
+  </div>
+  <div class="card">
+    <div class="pg" id="pgLbl">0 de 10 perguntas respondidas</div>
+      <div class="item" id="item1">
+        <p class="qtext"><span class="qnum">1</span>Tive pouco interesse ou prazer em fazer coisas</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q1" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q1" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q1" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q1" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item2">
+        <p class="qtext"><span class="qnum">2</span>Senti desânimo, desalento ou falta de esperança</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q2" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q2" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q2" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q2" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item3">
+        <p class="qtext"><span class="qnum">3</span>Tive dificuldade em adormecer ou em dormir sem interrupções, ou dormi demais</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q3" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q3" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q3" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q3" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item4">
+        <p class="qtext"><span class="qnum">4</span>Senti cansaço ou falta de energia</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q4" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q4" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q4" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q4" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item5">
+        <p class="qtext"><span class="qnum">5</span>Tive falta ou excesso de apetite</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q5" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q5" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q5" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q5" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item6">
+        <p class="qtext"><span class="qnum">6</span>Senti que não gosto de mim próprio/a — ou que sou um(a) falhado/a ou me desiludi a mim próprio/a ou à minha família</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q6" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q6" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q6" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q6" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item7">
+        <p class="qtext"><span class="qnum">7</span>Tive dificuldade em concentrar-me nas coisas, como ao ler o jornal ou ver televisão</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q7" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q7" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q7" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q7" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item8">
+        <p class="qtext"><span class="qnum">8</span>Movimentei-me ou falei tão lentamente que outras pessoas poderão ter notado. Ou o oposto: estive agitado/a a ponto de andar de um lado para o outro muito mais do que é habitual</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q8" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q8" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q8" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q8" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item9">
+        <p class="qtext"><span class="qnum">9</span>Pensei que seria melhor estar morto/a, ou em magoar-me a mim próprio/a de alguma forma</p>
+        <div class="opts"><label class="opt"><input type="radio" name="q9" value="0"><span>Nunca</span></label><label class="opt"><input type="radio" name="q9" value="1"><span>Em vários dias</span></label><label class="opt"><input type="radio" name="q9" value="2"><span>Em mais de metade do número de dias</span></label><label class="opt"><input type="radio" name="q9" value="3"><span>Em quase todos os dias</span></label></div>
+      </div>
+      <div class="item" id="item10">
+        <p class="qtext"><span class="qnum">10</span>Se indicou alguns problemas, até que ponto é que eles dificultaram o seu trabalho, o cuidar da casa ou o lidar com outras pessoas? <em>(opcional, não conta para a pontuação)</em></p>
+        <div class="opts"><label class="opt"><input type="radio" name="q10" value="0"><span>Não dificultaram</span></label><label class="opt"><input type="radio" name="q10" value="1"><span>Dificultaram um pouco</span></label><label class="opt"><input type="radio" name="q10" value="2"><span>Dificultaram muito</span></label><label class="opt"><input type="radio" name="q10" value="3"><span>Dificultaram extremamente</span></label></div>
+      </div>
+  </div>
+  <div id="errMsg"></div>
+  <div class="submit-wrap"><button type="submit" class="btn" id="btnSub">Submeter respostas</button></div>
+</form>
+<div id="obrigado" class="card">
+  <div class="obrig-icon">✅</div>
+  <h2 class="obrig-h">Questionário enviado</h2>
+  <p class="obrig-p">Obrigado pelo seu preenchimento.<br><br>
+  O <strong>Dr. Raul Pereira</strong> irá analisar as suas respostas e entrar em contacto consigo brevemente.</p>
+      <div class="apoio" id="apoioItem9">
+        <strong>Uma palavra de cuidado:</strong> indicou que, nas últimas duas semanas,
+        teve pensamentos de que seria melhor estar morto/a ou de se magoar de alguma forma.
+        Não está sozinho/a e há ajuda disponível. Fale com o seu psicólogo na próxima
+        oportunidade; se sentir que pode agir sobre estes pensamentos, ligue
+        <strong>112</strong> ou para a <strong>SNS 24 (808 24 24 24)</strong>.
+      </div>
+  <p class="obrig-fine">As suas respostas foram enviadas para o consultório. Se não tiver qualquer confirmação do consultório nos próximos dias úteis, contacte-nos para confirmar a receção.</p>
+</div>
+</div>
+<script>
+// Endpoint do backend único HICOA. Ligar quando o backend for publicado;
+// enquanto estiver vazio, o instrumento não está ativo e nada é enviado.
+const APPS_SCRIPT_URL = '';
+const INSTRUMENTO = 'PHQ-9';
+const N_ITENS = 10;
+
+function escHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function novoSubmissionId(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16);});}
+function tokenPaciente(){try{var p=new URLSearchParams(location.search);return p.get('t')||'';}catch(e){return '';}}
+
+
+// Cotação PHQ-9: soma dos itens 1-9 (0-27). Item 10 é funcional, não cotado.
+// Corte de rastreio >= 10. Item 9 > 0 exige avaliação de risco.
+function cotar(resp){
+  let total = 0;
+  for (let i = 1; i <= 9; i++) total += resp[i];
+  let banda;
+  if (total <= 4) banda = 'mínimo';
+  else if (total <= 9) banda = 'ligeiro';
+  else if (total <= 14) banda = 'moderado';
+  else if (total <= 19) banda = 'moderadamente grave';
+  else banda = 'grave';
+  return { total: total, banda: banda, corte_10: total >= 10 ? 'sim' : 'nao',
+           item9: resp[9], funcional: resp[10] };
+}
+
+
+document.getElementById('frm').addEventListener('change', function(e){
+  if (e.target.type === 'radio') {
+    document.querySelectorAll('input[name="' + e.target.name + '"]').forEach(function(inp){
+      inp.closest('.opt').classList.toggle('sel', inp.checked);
+    });
+    e.target.closest('.item').classList.remove('unanswered');
+  }
+  let n = 0;
+  for (let i = 1; i <= N_ITENS; i++) if (document.querySelector('input[name="q' + i + '"]:checked')) n++;
+  document.getElementById('pgLbl').textContent = n + ' de ' + N_ITENS + ' perguntas respondidas';
+});
+
+let _submetido = false;
+document.getElementById('frm').addEventListener('submit', function(e){
+  e.preventDefault();
+  if (_submetido) return;
+  const err = document.getElementById('errMsg');
+  err.style.display = 'none';
+  if (!document.getElementById('checkConsent').checked) {
+    err.textContent = 'Para continuar, confirme o consentimento assinalando a caixa no início do formulário.';
+    err.style.display = 'block'; window.scrollTo({top:0, behavior:'smooth'}); return;
+  }
+  if (!document.getElementById('nome').value.trim()) {
+    err.textContent = 'Indique o seu nome.';
+    err.style.display = 'block'; window.scrollTo({top:0, behavior:'smooth'}); return;
+  }
+  function dadosIdentificacao() {
+    return { nome: document.getElementById('nome').value.trim(),
+             data_nasc: document.getElementById('data_nasc').value };
+  }
+  const resp = {};
+  for (let i = 1; i <= N_ITENS; i++) {
+    const sel = document.querySelector('input[name="q' + i + '"]:checked');
+    if (!sel && i === 10) { resp[i] = ''; continue; }
+    if (!sel) {
+      document.getElementById('item' + i).classList.add('unanswered');
+      err.textContent = 'A pergunta ' + i + ' ainda não foi respondida.';
+      err.style.display = 'block';
+      document.getElementById('item' + i).scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    resp[i] = parseInt(sel.value, 10);
+  }
+  if (!APPS_SCRIPT_URL) {
+    err.textContent = 'Este instrumento ainda não está ativo. Contacte o consultório.';
+    err.style.display = 'block'; window.scrollTo({top:0, behavior:'smooth'}); return;
+  }
+  _submetido = true;
+  const btn = document.getElementById('btnSub');
+  btn.disabled = true; btn.textContent = 'A enviar…';
+  const cotacao = cotar(resp);
+  const payload = Object.assign({
+    instrumento: INSTRUMENTO,
+    submission_id: novoSubmissionId(),
+    token: tokenPaciente(),
+    data: new Date().toLocaleDateString('pt-PT')
+  }, dadosIdentificacao(), cotacao,
+     Object.fromEntries(Object.entries(resp).map(function(par){ return ['q' + par[0], par[1]]; })));
+  fetch(APPS_SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}).catch(function(){});
+  if (resp[9] > 0) document.getElementById('apoioItem9').style.display = 'block';
+  document.getElementById('frm').style.display = 'none';
+  document.getElementById('obrigado').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+</script>
+</body>
+</html>

@@ -98,6 +98,15 @@ organizacional.
   PHQ-9 item 9). Os formulários atuais continuam a enviar para os
   endereços anteriores até o backend ser publicado pelo consultório e
   os formulários serem religados e testados.
-- **Novos instrumentos (PHQ-9, GAD-7, AUDIT, CSI-4):** em preparação.
-  Só serão ligados à página inicial quando o backend estiver ativo e a
-  redação portuguesa de cada um estiver verificada contra a fonte.
+- **PHQ-9 (`phq9/`) e GAD-7 (`gad7/`):** páginas criadas com a redação
+  oficial portuguesa para Portugal (permissão expressa de reprodução),
+  mas **não ativas**: sem endpoint de envio e sem link na página
+  inicial até o backend único estar publicado e testado. Ver
+  `TESTES.md` em cada pasta para cotação e cortes.
+- **AUDIT:** redação e cotação da Norma DGS 030/2012 verificadas, mas
+  a reprodução online requer permissão da OMS, ainda não obtida —
+  página não criada.
+- **CSI-4 (casais):** cotação confirmada (0–21, ≤13 dissatisfação
+  notável), mas a redação portuguesa completa validada (Lamela et al.,
+  2020) não está acessível em fonte primária — página não criada até
+  ser obtida junto dos autores com autorização.
