@@ -1410,7 +1410,6 @@
       <h2 class="obrig-h">Questionário submetido com sucesso!</h2>
       <p class="obrig-p">Obrigado pelo seu preenchimento.<br><br>O <strong>Dr. Raul Pereira</strong> irá analisar as suas respostas e entrar em contacto consigo brevemente.</p>
       <p class="obrig-fine">As suas respostas foram registadas de forma segura e confidencial.</p>
-      <p style="margin-top:18px;"><button onclick="mostrarResultados()" style="background:none;border:none;color:#9ba3af;font-size:0.75rem;cursor:pointer;text-decoration:underline;">Acesso clínico</button></p>
     </div>
   </div>
 
@@ -1593,7 +1592,6 @@ function enviarParaSheets(auto,url){
       if(status){status.textContent='❌ Erro no envio.';status.className='sheets-status error';}
     });
 }
-function mostrarResultados(){document.getElementById('clinicPanel').style.display='block';window.scrollTo({top:document.getElementById('clinicPanel').offsetTop-20,behavior:'smooth'});}
 function novoQuestionario(){if(!confirm('Iniciar novo questionário?'))return;setTimeout(()=>location.reload(),300);}
 </script>
 </body>

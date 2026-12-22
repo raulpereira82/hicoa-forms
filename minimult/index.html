@@ -892,9 +892,7 @@ header p{font-size:13px;opacity:.8}
         Obrigado pelo seu preenchimento.<br><br>
         O <strong>Dr. Raul Pereira</strong> irá analisar as suas respostas e entrar em contacto consigo brevemente.
       </p>
-      <a id="obrigadoDocLink" class="obrig-doc-link" href="#" target="_blank">📄 Ver relatório</a>
       <p class="obrig-fine">As suas respostas foram registadas de forma segura e confidencial.</p>
-      <p style="margin-top:18px;"><button onclick="mostrarResultados()" style="background:none;border:none;color:#9ba3af;font-size:0.75rem;cursor:pointer;text-decoration:underline;">Acesso clínico</button></p>
     </div>
   </div>
 
@@ -1338,11 +1336,6 @@ function buildItemsAnalysis(resp, tScores) {
   document.getElementById('itemsAnalysis').style.display = 'block';
 }
 
-function mostrarResultados(){
-  document.getElementById('clinicPanel').style.display='block';
-  document.getElementById('resCard').classList.add('show');
-  window.scrollTo({top:document.getElementById('clinicPanel').offsetTop-20,behavior:'smooth'});
-}
 function novoQuestionario(){
   if(!confirm('Iniciar novo questionário? Os dados actuais não ficam guardados localmente.')) return;
   window.scrollTo({top:0,behavior:'smooth'});

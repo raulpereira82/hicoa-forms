@@ -190,7 +190,7 @@
     .card { box-shadow: none; border: 1pt solid #ccc; margin-bottom: 12pt; page-break-inside: avoid; }
     #questionario, #consentimento, #identificacao, .progress-wrap, .btn-row,
     .sheets-setup, #btn-calcular, .btn-print-report { display: none !important; }
-    #resultados { display: block !important; }
+    #resultados { display: none !important; }
     .report-text, textarea.report-text { border: none; background: none; padding: 0; font-size: 11pt; line-height: 1.8; min-height: unset; resize: none; }
     .index-box.highlight { background: #eee !important; }
     .index-box.highlight * { color: black !important; }
@@ -337,7 +337,7 @@
         <div class="sublabel">Índice Sintomas Positivos</div>
       </div>
     </div>
-    <p style="font-size:0.78rem;color:#778;">Ponto de corte clínico: IGS ≥ 1,70 (Canavarro, 1999)</p>
+    <p style="font-size:0.78rem;color:#778;">Ponto de corte clínico: ISP ≥ 1,70 (Canavarro, 1999)</p>
   </div>
 
   <!-- Dimensões -->
@@ -620,7 +620,7 @@ function calcular() {
   SUBSCALES.forEach(s => {
     const v   = scores[s.key];
     const pct = Math.min(100, v/4*100);
-    const cls = v>=1.7 ? 'high' : (v>=1.0 ? 'elevated' : '');
+    const cls = '';
     sc.innerHTML += `
       <div class="subscale-item">
         <div class="subscale-name">${s.name}</div>
@@ -628,10 +628,7 @@ function calcular() {
         <div class="subscale-score">${v.toFixed(2).replace('.',',')}</div>
       </div>`;
   });
-  sc.innerHTML += `<p style="font-size:0.75rem;color:#778;margin-top:8px;">
-    <span style="color:#2980b9">■</span> Normal &nbsp;
-    <span style="color:#e67e22">■</span> Elevado (≥1,0) &nbsp;
-    <span style="color:#e74c3c">■</span> Clínico (≥1,7)</p>`;
+  sc.innerHTML += `<p style="font-size:0.75rem;color:#778;margin-top:8px;">Valores médios por dimensão (0–4), para leitura clínica integrada com as normas do instrumento.</p>`;
 
   // Info para impressão
   const nome     = document.getElementById('fNome').value || '—';
@@ -655,20 +652,20 @@ function calcular() {
   const sorted    = SUBSCALES.filter(s=>s.key!=='ADD').map(s=>({...s,score:scores[s.key]})).sort((a,b)=>b.score-a.score);
   const top3      = sorted.filter(s=>s.score>0).slice(0,3);
   const zeros     = sorted.filter(s=>s.score===0).map(s=>s.name);
-  const igsClin   = IGS>=1.7;
+  const ispClin   = ISP>=1.7;
 
   let dimDesc = '';
   if (!top3.length) {
     dimDesc = 'As pontuações em todas as dimensões são nulas.';
   } else {
     const topStr = top3.map(s => {
-      const suf = s.score>=1.7 ? ' (com significado clínico)' : (s.score>=1.0 ? ' (valor elevado)' : '');
+      const suf = '';
       return `${s.name} (${s.score.toFixed(2).replace('.',',')}${suf})`;
     }).join(', ');
     dimDesc = `A análise por dimensões evidencia pontuação mais elevada em ${topStr}. `;
-    dimDesc += igsClin
-      ? 'Estes valores atingem significado clínico e devem ser integrados na formulação clínica global. '
-      : 'Embora não atinjam necessariamente significado clínico isolado, merecem exploração no contexto terapêutico. ';
+    dimDesc += ispClin
+      ? 'O ISP situa-se acima do ponto de corte, pelo que estes valores devem ser integrados na formulação clínica global. '
+      : 'Embora o ISP se situe abaixo do ponto de corte, merecem exploração no contexto terapêutico. ';
     if (zeros.length) dimDesc += `As dimensões de ${zeros.join(', ')} apresentam valores nulos.`;
   }
 
@@ -676,7 +673,7 @@ function calcular() {
     ? `\n\nNota clínica ⚠️: O/A cliente assinalou resposta positiva no item 9 (pensamentos de acabar com a vida; resposta = ${vals[9]}). Requer avaliação e gestão do risco imediata.`
     : '';
 
-  const statusIGS = igsClin
+  const statusISP = ispClin
     ? `situa-se ACIMA do ponto de corte clínico (≥ 1,70), indicando perturbação psicopatológica global clinicamente significativa`
     : `situa-se abaixo do ponto de corte clínico (≥ 1,70), não se verificando perturbação psicopatológica global clinicamente significativa`;
 
@@ -685,7 +682,7 @@ function calcular() {
 ${data}${nome!=='—'?' | '+nome:''}${processo?' | Processo: '+processo:''}
 ─────────────────────────────────────────────
 
-Na aplicação do Inventário de Sintomas Psicopatológicos (BSI; Derogatis, 1993; versão portuguesa de Canavarro, 1999), ${pronome} obteve um Índice Geral de Sintomas (IGS) de ${IGS.toFixed(2).replace('.',',')}, um Total de Sintomas Positivos (TSP) de ${TSP} e um Índice de Sintomas Positivos (ISP) de ${ISP.toFixed(2).replace('.',',')}. O valor de IGS ${statusIGS} no momento da avaliação.
+Na aplicação do Inventário de Sintomas Psicopatológicos (BSI; Derogatis, 1993; versão portuguesa de Canavarro, 1999), ${pronome} obteve um Índice Geral de Sintomas (IGS) de ${IGS.toFixed(2).replace('.',',')}, um Total de Sintomas Positivos (TSP) de ${TSP} e um Índice de Sintomas Positivos (ISP) de ${ISP.toFixed(2).replace('.',',')}. O valor de ISP ${statusISP} no momento da avaliação.
 
 ${dimDesc}
 
@@ -693,7 +690,7 @@ Os resultados do BSI constituem dados complementares à avaliação clínica glo
 
 ─────────────────────────────────────────────
 IGS = ${IGS.toFixed(2).replace('.',',')}   |   TSP = ${TSP}   |   ISP = ${ISP.toFixed(2).replace('.',',')}
-Ponto de corte: IGS ≥ 1,70 (Canavarro, 1999)
+Ponto de corte: ISP ≥ 1,70 (Canavarro, 1999)
 Psicólogo/a: ${clinico}`;
 
   // Guardar resultados para envio (incluindo todos os 53 itens individuais)
