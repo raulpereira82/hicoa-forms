@@ -93,17 +93,19 @@ Ponto de corte de rastreio ≥ 10. O item 9 (pensamentos de autolesão/morte)
 positivo gera alerta imediato ao clínico e mostra mensagem de apoio ao
 paciente. Redação oficial portuguesa para Portugal, com permissão expressa
 de reprodução. Ver `phq9/TESTES.md` para cotação e ressalvas (um estudo
-clínico português encontrou corte ótimo de 9; mantém-se ≥ 10 até decisão
-clínica em contrário).
+clínico português encontrou corte ótimo de 9; corte ≥ 10 confirmado por
+decisão clínica de 2026-12-23).
 
 ## GAD-7 — Escala de Ansiedade Generalizada (`gad7/`)
 
 Rastreio de sintomas de ansiedade nas últimas 2 semanas: 7 itens cotados de
 0 a 3, total de 0 a 21 (mínimo 0–4, ligeiro 5–9, moderado 10–14, grave
-15–21). Ponto de corte de rastreio ≥ 10. Redação oficial portuguesa para
-Portugal, com permissão expressa de reprodução. Ver `gad7/TESTES.md` para
-cotação e ressalvas (a literatura portuguesa refere também ≥ 8 como
-sintomatologia significativa; mantém-se ≥ 10 até decisão clínica).
+15–21). Ponto de corte de rastreio ≥ 8 (a literatura portuguesa, Sousa
+et al., 2015, refere ≥ 8 como sintomatologia ansiosa significativa;
+corte adotado por decisão clínica de 2026-12-23; as bandas de gravidade
+5/10/15 mantêm-se). Redação oficial portuguesa para Portugal, com
+permissão expressa de reprodução. Ver `gad7/TESTES.md` para cotação e
+ressalvas.
 
 ## Qual usar
 

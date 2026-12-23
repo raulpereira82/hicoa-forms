@@ -125,7 +125,8 @@ function novoSubmissionId(){if(window.crypto&&crypto.randomUUID)return crypto.ra
 function tokenPaciente(){try{var p=new URLSearchParams(location.search);return p.get('t')||'';}catch(e){return '';}}
 
 
-// Cotação GAD-7: soma dos 7 itens (0-21). Corte de rastreio >= 10.
+// Cotação GAD-7: soma dos 7 itens (0-21). Corte de rastreio >= 8
+// (decisão clínica de 2026-12-23; bandas de gravidade 5/10/15 inalteradas).
 function cotar(resp){
   let total = 0;
   for (let i = 1; i <= 7; i++) total += resp[i];
@@ -134,7 +135,7 @@ function cotar(resp){
   else if (total <= 9) banda = 'ligeira';
   else if (total <= 14) banda = 'moderada';
   else banda = 'grave';
-  return { total: total, banda: banda, corte_10: total >= 10 ? 'sim' : 'nao' };
+  return { total: total, banda: banda, corte_8: total >= 8 ? 'sim' : 'nao' };
 }
 
 
