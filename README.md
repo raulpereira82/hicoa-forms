@@ -2,11 +2,13 @@
 
 Instrumentos de avaliação psicológica HICOA, publicados em
 [forms.hicoa.pt](https://forms.hicoa.pt). Cada instrumento é uma página HTML
-única, e as respostas são enviadas para Google Sheets/Docs através de
-Apps Script.
+única, e as respostas são enviadas para um backend único em
+Apps Script, que as guarda numa folha de cálculo por instrumento, com
+anti-duplicados, tokens por paciente/casal e alertas clínicos por email.
 
-Os cinco instrumentos dividem-se em três grupos: **estado atual** (K10 e BSI),
-**padrões profundos** (YSQ-S3) e **personalidade** (Mini-Mult e 16PF-5).
+Os instrumentos dividem-se em três grupos: **estado atual** (K10, BSI,
+PHQ-9 e GAD-7), **padrões profundos** (YSQ-S3) e **personalidade**
+(Mini-Mult e 16PF-5).
 
 ## K10 — Escala de Kessler (`k10/`)
 
@@ -82,9 +84,31 @@ Serve para conhecer o funcionamento habitual da pessoa — como se relaciona,
 como decide, como lida com pressão — em contexto clínico, de orientação ou
 organizacional.
 
+## PHQ-9 — Questionário de Saúde do Paciente (`phq9/`)
+
+Rastreio de sintomas depressivos nas últimas 2 semanas: 9 itens cotados de
+0 a 3, total de 0 a 27 (mínimo 0–4, ligeiro 5–9, moderado 10–14,
+moderadamente grave 15–19, grave 20–27), mais um item funcional não cotado.
+Ponto de corte de rastreio ≥ 10. O item 9 (pensamentos de autolesão/morte)
+positivo gera alerta imediato ao clínico e mostra mensagem de apoio ao
+paciente. Redação oficial portuguesa para Portugal, com permissão expressa
+de reprodução. Ver `phq9/TESTES.md` para cotação e ressalvas (um estudo
+clínico português encontrou corte ótimo de 9; mantém-se ≥ 10 até decisão
+clínica em contrário).
+
+## GAD-7 — Escala de Ansiedade Generalizada (`gad7/`)
+
+Rastreio de sintomas de ansiedade nas últimas 2 semanas: 7 itens cotados de
+0 a 3, total de 0 a 21 (mínimo 0–4, ligeiro 5–9, moderado 10–14, grave
+15–21). Ponto de corte de rastreio ≥ 10. Redação oficial portuguesa para
+Portugal, com permissão expressa de reprodução. Ver `gad7/TESTES.md` para
+cotação e ressalvas (a literatura portuguesa refere também ≥ 8 como
+sintomatologia significativa; mantém-se ≥ 10 até decisão clínica).
+
 ## Qual usar
 
-- **Primeiro contacto / estado atual:** K10 e BSI
+- **Primeiro contacto / estado atual:** K10 e BSI; PHQ-9 e GAD-7 para
+  rastreio e monitorização de depressão e ansiedade
 - **Formulação e padrões repetidos:** YSQ-S3
 - **Perfil de personalidade normal:** 16PF-5
 - **Suspeita de psicopatologia ou dúvidas sobre a validade das respostas:**
@@ -92,17 +116,18 @@ organizacional.
 
 ## Estado e próximos instrumentos
 
-- **Backend único:** está preparado um recetor único de respostas
-  (Apps Script, fora deste repositório) com anti-duplicados, tokens por
-  paciente/casal e alertas clínicos por email (BSI item 9, K10 ≥ 30,
-  PHQ-9 item 9). Os formulários atuais continuam a enviar para os
-  endereços anteriores até o backend ser publicado pelo consultório e
-  os formulários serem religados e testados.
-- **PHQ-9 (`phq9/`) e GAD-7 (`gad7/`):** páginas criadas com a redação
-  oficial portuguesa para Portugal (permissão expressa de reprodução),
-  mas **não ativas**: sem endpoint de envio e sem link na página
-  inicial até o backend único estar publicado e testado. Ver
-  `TESTES.md` em cada pasta para cotação e cortes.
+- **Backend único (ativo desde dezembro de 2026):** todos os
+  formulários ativos enviam para um único recetor em Apps Script (fora
+  deste repositório), que guarda as respostas numa folha por instrumento,
+  com anti-duplicados por identificador de submissão, tokens por
+  paciente/casal (link com `?t=`) e alertas clínicos por email (BSI
+  item 9, K10 ≥ 30, PHQ-9 item 9). A exigência de token válido ainda
+  não está ativada; passa a estar quando os links com token estiverem
+  em uso corrente.
+- **PHQ-9 (`phq9/`) e GAD-7 (`gad7/`): ativos** e ligados na página
+  inicial, com a redação oficial portuguesa para Portugal (permissão
+  expressa de reprodução). Ver `TESTES.md` em cada pasta para cotação,
+  cortes e ressalvas.
 - **AUDIT:** redação e cotação da Norma DGS 030/2012 verificadas, mas
   a reprodução online requer permissão da OMS, ainda não obtida —
   página não criada.
